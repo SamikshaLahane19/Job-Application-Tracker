@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Job application tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f6f8;--surface:#fff;--ink:#17202a;--muted:#5d6b79;--line:#dde3e9;--accent:#2446c9;--accent-ink:#fff;--danger:#c23b30;color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12171d;--surface:#1b222a;--ink:#e8edf2;--muted:#9aa8b6;--line:#2c3640;--accent:#8aa4ff;--accent-ink:#0d1220;--danger:#ff7a6e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12171d;--surface:#1b222a;--ink:#e8edf2;--muted:#9aa8b6;--line:#2c3640;--accent:#8aa4ff;--accent-ink:#0d1220;--danger:#ff7a6e;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.45 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:960px;margin:0 auto;padding:28px 18px 60px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:18px}
+h1{margin:0;font-size:28px;font-weight:700;letter-spacing:-.02em}
+.sub{color:var(--muted);margin-top:2px}
+button,select,input,textarea{font:inherit;color:inherit}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:8px;padding:9px 16px;font-weight:500;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.danger{background:transparent;color:var(--danger);border:1px solid var(--line)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.bar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--line);margin-bottom:12px}
+.bar i{display:block;height:100%}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 11px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13.5px}
+.chip[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.search{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);margin-bottom:14px}
+.list{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.6fr) 110px 130px;gap:14px;align-items:center;padding:13px 16px;border-top:1px solid var(--line);cursor:pointer}
+.row:first-child{border-top:0}
+.row:hover{background:var(--bg)}
+.co{font-weight:700}
+.role,.date,.cvname{color:var(--muted);font-size:14px}
+.cvname{color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tools{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+.tag{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:0 6px}
+.st{border:1px solid var(--line);background:var(--surface);border-radius:7px;padding:5px 6px;width:100%;cursor:pointer}
+.empty{padding:40px 20px;text-align:center;color:var(--muted)}
+.note{color:var(--danger);font-size:13px;margin:0 0 10px}
+.ov{position:fixed;inset:0;background:rgba(10,16,22,.5);display:none;justify-content:flex-end;z-index:20}
+.ov.open{display:flex}
+.panel{width:min(520px,100%);height:100%;background:var(--surface);overflow-y:auto;padding:calc(20px + env(safe-area-inset-top,0px)) 20px calc(20px + env(safe-area-inset-bottom,0px));animation:in .18s ease-out}
+@keyframes in{from{transform:translateX(24px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.panel{animation:none}}
+.panel h2{margin:0 0 14px;font-size:20px}
+label{display:block;font-size:13.5px;color:var(--muted);margin:12px 0 4px}
+.f{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+textarea.f{min-height:130px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tl{display:flex;flex-wrap:wrap;gap:6px}
+.actions{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap}
+.actions .sp{flex:1}
+.link{color:var(--accent)}
+@media (max-width:680px){
+.row{grid-template-columns:1fr 130px;row-gap:6px}
+.row .cv{grid-column:1/-1;order:3}.row .date{order:2;grid-column:1}.row .stw{grid-row:1;grid-column:2}
+.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div><h1>Applications</h1><div class="sub" id="sub"></div></div>
+<button class="btn" id="add">Add application</button>
+</header>
+<p class="note" id="note" hidden></p>
+<div class="bar" id="bar" aria-hidden="true"></div>
+<div class="filters" id="filters"></div>
+<input class="search" id="q" type="search" placeholder="Search company, role or resume" aria-label="Search applications">
+<div class="list" id="list"></div>
+</div>
+
+<div class="ov" id="ov">
+<form class="panel" id="form" onsubmit="return false">
+<h2 id="ptitle">New application</h2>
+<div class="two">
+<div><label for="company">Company</label><input class="f" id="company" required></div>
+<div><label for="role">Role</label><input class="f" id="role" required></div>
+</div>
+<div class="two">
+<div><label for="status">Status</label><select class="f" id="status"></select></div>
+<div><label for="applied">Date applied</label><input class="f" id="applied" type="date"></div>
+</div>
+<label for="resume">Resume / CV used</label>
+<textarea class="f" id="resume" style="min-height:200px" placeholder="Paste the resume or CV text you sent for this application"></textarea>
+<label>Tailored with</label>
+<div class="tl" id="tools"></div>
+<label for="link">Job posting link</label>
+<input class="f" id="link" type="url" placeholder="https://">
+<label for="jd">Job description</label>
+<textarea class="f" id="jd" placeholder="Paste the job description here"></textarea>
+<label for="notes">Notes</label>
+<textarea class="f" id="notes" style="min-height:80px" placeholder="Contacts, interview dates, follow-ups"></textarea>
+<div class="actions">
+<button class="btn" id="save" type="button">Save application</button>
+<button class="btn ghost" id="cancel" type="button">Cancel</button>
+<span class="sp"></span>
+<button class="btn danger" id="del" type="button">Delete</button>
+</div>
+</form>
+</div>
+
+<script>
+const ST=[["wishlist","Wishlist","#7a8794"],["applied","Applied","#2f6bd8"],["screen","Screening","#8a5cd6"],["interview","Interview","#d98a1f"],["offer","Offer","#1f9d62"],["rejected","Rejected","#d4493e"],["withdrawn","Withdrawn","#9aa0a6"]];
+const TOOLS=["resume-optimizer","humanizer","caveman"];
+const LS="job-tracker-v1";
+let apps=[],filter="all",query="",editId=null,sel=[],store=null,delArmed=false;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const stInfo=k=>ST.find(s=>s[0]===k)||ST[1];
+const fmt=d=>{if(!d)return"No date";const x=new Date(d+"T00:00");return isNaN(x)?d:x.toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"})};
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const cvPrev=a=>{const t=(a.resume||"").trim();if(!t)return"No resume added";const l=(t.split("\n").find(x=>x.trim())||t).trim();const w=t.split(/\s+/).length;return w>15?l+" ("+w+" words)":l};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+function lsLoad(){try{const d=JSON.parse(localStorage.getItem(LS));return d&&d.apps||[]}catch(e){return[]}}
+async function persist(){
+  if(store){try{await store.set({apps});showNote("")}catch(e){showNote("Couldn’t save your changes. Check your connection and try again.")}}
+  else{try{localStorage.setItem(LS,JSON.stringify({apps}))}catch(e){showNote("Couldn’t save in this browser. Changes will be lost when you close the page.")}}
+}
+function showNote(t){const n=$("note");n.textContent=t;n.hidden=!t}
+
+function render(){
+  const total=apps.length;
+  $("sub").textContent=total?total+(total===1?" application":" applications")+" tracked":"Nothing tracked yet";
+  const counts={};apps.forEach(a=>counts[a.status]=(counts[a.status]||0)+1);
+  $("bar").innerHTML=total?ST.filter(s=>counts[s[0]]).map(s=>`<i style="width:${counts[s[0]]/total*100}%;background:${s[2]}"></i>`).join(""):"";
+  const chip=(k,l,c,n)=>`<button class="chip" data-f="${k}" aria-pressed="${filter===k}">${c?`<span class="dot" style="background:${c}"></span>`:""}${esc(l)} ${n}</button>`;
+  $("filters").innerHTML=chip("all","All","",total)+ST.map(s=>chip(s[0],s[1],s[2],counts[s[0]]||0)).join("");
+  const ql=query.trim().toLowerCase();
+  const rows=apps.filter(a=>(filter==="all"||a.status===filter)&&(!ql||[a.company,a.role,a.resume].join(" ").toLowerCase().includes(ql)))
+    .sort((a,b)=>(b.applied||"").localeCompare(a.applied||"")||(b.created||0)-(a.created||0));
+  $("list").innerHTML=rows.length?rows.map(a=>`<div class="row" data-id="${esc(a.id)}">
+    <div><div class="co">${esc(a.company)}</div><div class="role">${esc(a.role)}</div></div>
+    <div class="cv"><div class="cvname">${esc(cvPrev(a))}</div>${(a.tools||[]).length?`<div class="tools">${a.tools.map(t=>`<span class="tag">/${esc(t)}</span>`).join("")}</div>`:""}</div>
+    <div class="date">${esc(fmt(a.applied))}</div>
+    <div class="stw"><select class="st" data-id="${esc(a.id)}" aria-label="Status for ${esc(a.company)}">${ST.map(s=>`<option value="${s[0]}"${s[0]===a.status?" selected":""}>${s[1]}</option>`).join("")}</select></div>
+  </div>`).join(""):`<div class="empty">${total?"No applications match this filter.":"Add your first application to start tracking."}</div>`;
+}
+
+function openEditor(id){
+  editId=id;delArmed=false;$("del").textContent="Delete";
+  const a=apps.find(x=>x.id===id)||{status:"applied",applied:today(),tools:[]};
+  $("ptitle").textContent=id?"Edit application":"New application";
+  $("company").value=a.company||"";$("role").value=a.role||"";
+  $("status").innerHTML=ST.map(s=>`<option value="${s[0]}"${s[0]===a.status?" selected":""}>${s[1]}</option>`).join("");
+  $("applied").value=a.applied||"";$("resume").value=a.resume||"";$("link").value=a.link||"";
+  $("jd").value=a.jd||"";$("notes").value=a.notes||"";
+  sel=[...(a.tools||[])];drawTools();
+  $("del").style.visibility=id?"visible":"hidden";
+  $("ov").classList.add("open");$("company").focus();
+}
+function drawTools(){
+  $("tools").innerHTML=TOOLS.map(t=>`<button type="button" class="chip" data-t="${t}" aria-pressed="${sel.includes(t)}">/${t}</button>`).join("");
+}
+function closeEditor(){$("ov").classList.remove("open")}
+
+async function saveEditor(){
+  const company=$("company").value.trim(),role=$("role").value.trim();
+  if(!company||!role){showNote("Add a company and a role before saving.");(company?$("role"):$("company")).focus();return}
+  showNote("");
+  const data={company,role,status:$("status").value,applied:$("applied").value,resume:$("resume").value.trim(),link:$("link").value.trim(),jd:$("jd").value,notes:$("notes").value,tools:sel};
+  if(editId){apps=apps.map(a=>a.id===editId?{...a,...data}:a)}else{apps.push({id:uid(),created:Date.now(),...data})}
+  closeEditor();render();await persist();
+}
+
+$("add").onclick=()=>openEditor(null);
+$("save").onclick=saveEditor;
+$("cancel").onclick=closeEditor;
+$("ov").addEventListener("click",e=>{if(e.target===$("ov"))closeEditor()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeEditor()});
+$("tools").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b)return;const t=b.dataset.t;sel=sel.includes(t)?sel.filter(x=>x!==t):[...sel,t];drawTools()});
+$("del").onclick=async()=>{
+  if(!delArmed){delArmed=true;$("del").textContent="Click again to delete";return}
+  apps=apps.filter(a=>a.id!==editId);closeEditor();render();await persist();
+};
+$("filters").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;filter=b.dataset.f;render()});
+$("q").addEventListener("input",e=>{query=e.target.value;render()});
+$("list").addEventListener("change",async e=>{
+  const s=e.target.closest("select.st");if(!s)return;
+  apps=apps.map(a=>a.id===s.dataset.id?{...a,status:s.value}:a);render();await persist();
+});
+$("list").addEventListener("click",e=>{
+  if(e.target.closest("select"))return;
+  const r=e.target.closest(".row");if(r)openEditor(r.dataset.id);
+});
+
+async function init(){
+  render();
+  try{
+    const db=await claude.use("db"),user=await claude.use("user");
+    const id=db&&user?await user.id():null;
+    if(id){
+      store=db.collection("data/users/"+id).doc("tracker");
+      const timer=setTimeout(()=>showNote("Saved applications can’t be reached yet. What you see may be out of date."),10000);
+      let first=true;
+      store.onSnapshot(s=>{
+        if(!s.fromCache)clearTimeout(timer);
+        if(s.exists){apps=(s.data().apps)||[];showNote("")}
+        else if(first){const old=lsLoad();if(old.length){apps=old;persist()}}
+        first=false;render();
+      },e=>{clearTimeout(timer);store=null;apps=lsLoad();showNote("Couldn’t reach saved data. Showing what this browser has stored.");render()});
+      return;
+    }
+  }catch(e){}
+  apps=lsLoad();render();
+}
+init();
+</script>
+</body>
+</html>
